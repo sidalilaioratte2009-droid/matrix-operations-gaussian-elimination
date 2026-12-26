@@ -1,83 +1,270 @@
-[26/12/2026 16:50] Sidali La: <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MatrixLab | Linear Algebra</title>
+<script>
+  try {
+    if (localStorage.getItem("matrixlab-theme") === "light") {
+      document.documentElement.dataset.theme = "light";
+    }
+  } catch (e) {}
+</script>
 <style>
 :root {
-  --bg:#0b1020; --panel:#131c30; --line:#26334d;
-  --text:#edf2ff; --muted:#91a0ba; --accent:#7c9cff;
-  --green:#50d6a0;
+  --bg:#0b1020; --panel:#131c30; --panel-2:#0f1729; --input:#0b1427;
+  --line:#26334d; --text:#edf2ff; --muted:#91a0ba;
+  --accent:#7c9cff; --accent-2:#a78bfa;
+  --green:#50d6a0; --red:#ff7b8a; --amber:#ffc857;
+  --btn-2:#26334d; --shadow:0 12px 34px rgba(2,6,23,.35);
 }
-* {box-sizing:border-box}
+html[data-theme="light"] {
+  --bg:#f3f6fc; --panel:#ffffff; --panel-2:#eef2fa; --input:#f8faff;
+  --line:#d8def0; --text:#111a33; --muted:#5c6b88;
+  --accent:#3d5afe; --accent-2:#7c4dff;
+  --green:#0b8f62; --red:#cf3650; --amber:#a86a10;
+  --btn-2:#e3e9f7; --shadow:0 12px 30px rgba(30,50,100,.10);
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
 body {
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:Inter,Segoe UI,Arial,sans-serif;
+  margin:0; color:var(--text);
+  font-family:Inter, "Segoe UI", Arial, sans-serif;
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(124,156,255,.14), transparent 62%),
+    radial-gradient(700px 420px at -5% 10%, rgba(167,139,250,.10), transparent 60%),
+    var(--bg);
+  min-height:100vh;
+  transition:background-color .3s, color .3s;
 }
 header {
-  padding:25px 7%; border-bottom:1px solid var(--line);
-  display:flex; justify-content:space-between; align-items:center;
+  padding:22px 7%; border-bottom:1px solid var(--line);
+  display:flex; justify-content:space-between; align-items:center; gap:14px;
+  background:rgba(11,16,32,.35); backdrop-filter:blur(8px);
 }
-.logo {font-size:22px;font-weight:800}
-.logo span {color:var(--accent)}
-header small {color:var(--muted)}
-main {max-width:1100px;margin:45px auto;padding:0 20px}
-.hero {margin-bottom:30px}
-.hero h1 {font-size:clamp(30px,5vw,46px);margin:0 0 12px}
-.hero h1 span {color:var(--accent)}
-.hero p {color:var(--muted);line-height:1.7}
+html[data-theme="light"] header { background:rgba(255,255,255,.55); }
+.logo { font-size:22px; font-weight:800; letter-spacing:-.3px; }
+.logo span {
+  background:linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.header-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+header small { color:var(--muted); }
+.icon-btn {
+  width:38px; height:38px; padding:0; border-radius:10px;
+  background:var(--panel); color:var(--text);
+  border:1px solid var(--line); font-size:17px;
+  display:grid; place-items:center; cursor:pointer;
+}
+main { max-width:1100px; margin:42px auto 0; padding:0 20px; }
+.hero { margin-bottom:30px; }
+.hero h1 { font-size:clamp(30px,5vw,46px); margin:0 0 12px; letter-spacing:-.8px; line-height:1.12; }
+.hero h1 span {
+  background:linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero p { color:var(--muted); line-height:1.7; max-width:720px; margin:0; }
 .panel {
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:16px;padding:24px;margin-bottom:22px;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:18px; padding:24px; margin-bottom:22px;
+  box-shadow:var(--shadow);
 }
-h2 {font-size:19px;margin:0 0 18px}
+.panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+.panel-head h2 { margin:0; }
+.panel-head-tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+h2 { font-size:19px; margin:0 0 18px; letter-spacing:-.2px; }
 .controls {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:15px;margin-bottom:22px;
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+  gap:15px; margin-bottom:16px;
 }
-label {display:block;color:var(--muted);font-size:13px;margin-bottom:8px}
-select,input {
-  width:100%;background:#0b1427;color:var(--text);
-  border:1px solid var(--line);border-radius:9px;
-  padding:11px;font-size:15px;outline:none;
+.controls .wide { grid-column:1 / -1; }
+label { display:block; color:var(--muted); font-size:13px; margin-bottom:8px; font-weight:600; }
+select, input {
+  width:100%; background:var(--input); color:var(--text);
+  border:1px solid var(--line); border-radius:10px;
+  padding:11px; font-size:15px; outline:none;
+  transition:border-color .15s, box-shadow .15s, background-color .3s;
 }
-select:focus,input:focus {border-color:var(--accent)}
+select:focus, input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,156,255,.18); }
+.hint {
+  margin:0 0 20px; padding:11px 14px; border-radius:11px;
+  background:var(--panel-2); border:1px solid var(--line);
+  color:var(--muted); font-size:13px; line-height:1.6;
+}
+.hint.warn {
+  color:var(--amber); border-color:rgba(255,200,87,.42);
+  background:rgba(255,200,87,.07);
+}
 .matrix-area {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:25px;
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:22px; align-items:start;
 }
-.matrix-grid {
-  display:grid;gap:8px;overflow-x:auto;
+.matrix-area.single { grid-template-columns:1fr; }
+.matrix-area.single #matrixA { max-width:540px; }
+.matrix-card {
+  background:var(--panel-2); border:1px solid var(--line);
+  border-radius:14px; padding:16px; min-width:0;
 }
-.matrix-grid input {text-align:center;min-width:55px;padding:10px 4px}
-.matrix-title {font-weight:700;margin-bottom:12px}
-.actions {display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.matrix-card-head {
+  display:flex; justify-content:space-between; align-items:center;
+  gap:10px; flex-wrap:wrap; margin-bottom:12px;
+}
+.matrix-title { font-weight:700; font-size:14.5px; }
+.matrix-tools { display:flex; gap:6px; flex-wrap:wrap; }
+.matrix-grid { display:grid; gap:8px; overflow-x:auto; padding-bottom:2px; }
+.matrix-grid input {
+  text-align:center; min-width:52px; padding:10px 4px;
+  font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size:15px; font-weight:600;
+}
+.actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:22px; }
 button {
-  border:0;border-radius:9px;padding:12px 20px;
-  font-weight:700;cursor:pointer;font-size:14px;
+  border:0; border-radius:10px; padding:12px 20px;
+  font-weight:700; cursor:pointer; font-size:14px; font-family:inherit;
+  transition:filter .15s, transform .08s, border-color .15s, color .15s;
 }
-.primary {background:var(--accent);color:#081126}
-.secondary {background:#26334d;color:var(--text)}
-button:hover {filter:brightness(1.12)}
-#result {min-height:80px;color:var(--green);line-height:1.8}
-.result-grid {
-  display:grid;gap:6px;overflow-x:auto;margin-top:12px;
+button:hover { filter:brightness(1.1); }
+button:active { transform:scale(.97); }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.primary {
+  background:linear-gradient(135deg, var(--accent), var(--accent-2));
+  color:#071026;
 }
+.secondary { background:var(--btn-2); color:var(--text); }
+.chip {
+  padding:5px 9px; border-radius:7px; font-size:11.5px; line-height:1.4;
+  background:var(--input); color:var(--muted);
+  border:1px solid var(--line); font-weight:700;
+}
+.chip:hover { color:var(--text); border-color:var(--accent); filter:none; }
+.tip { margin:16px 0 0; color:var(--muted); font-size:12.5px; line-height:1.6; }
+.tip kbd {
+  background:var(--input); border:1px solid var(--line); border-bottom-width:2px;
+  border-radius:5px; padding:1px 5px; font-family:inherit; font-size:11.5px;
+}
+.seg {
+  display:inline-flex; padding:3px; gap:2px;
+  background:var(--input); border:1px solid var(--line); border-radius:10px;
+}
+.seg button {
+  background:transparent; color:var(--muted);
+  padding:6px 12px; border-radius:8px; font-size:12.5px; font-weight:700;
+}
+.seg button:hover { color:var(--text); filter:none; }
+.seg button.active { background:var(--accent); color:#071026; }
+#result { min-height:90px; }
+.placeholder { color:var(--muted); line-height:1.7; }
+.result-header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }
+.result-title { font-weight:800; font-size:17px; color:var(--green); letter-spacing:-.2px; }
+.result-title.error { color:var(--red); }
+.badge {
+  font-size:12px; padding:4px 10px; border-radius:999px; font-weight:600;
+  background:var(--panel-2); border:1px solid var(--line); color:var(--muted);
+}
+.result-block { margin-top:14px; animation:fadeUp .25s ease both; }
+.result-header + .result-block { margin-top:0; }
+.result-text { color:var(--text); line-height:1.7; }
+.result-text b { color:var(--green); }
+.block-label { color:var(--muted); font-size:12.5px; font-weight:600; margin-bottom:8px; }
+.note { color:var(--muted); font-size:13px; line-height:1.6; }
+.callout {
+  padding:12px 14px; border-radius:11px; font-size:14px; line-height:1.6;
+  border:1px solid var(--line); background:var(--panel-2);
+}
+.callout.ok { color:var(--green); border-color:rgba(80,214,160,.38); background:rgba(80,214,160,.08); }
+.callout.warn { color:var(--amber); border-color:rgba(255,200,87,.42); background:rgba(255,200,87,.08); }
+.callout.error { color:var(--red); border-color:rgba(255,123,138,.42); background:rgba(255,123,138,.08); }
+.scalar-wrap {
+  display:inline-flex; flex-direction:column; gap:2px;
+  background:var(--input); border:1px solid var(--line);
+  border-radius:12px; padding:14px 20px; min-width:170px;
+}
+.scalar-wrap .block-label { margin-bottom:2px; }
+.scalar-value {
+  font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size:28px; font-weight:800; color:var(--green);
+  line-height:1.2; word-break:break-all;
+}
+.matrix-wrap {
+  display:inline-flex; align-items:stretch; max-width:100%;
+  overflow-x:auto; padding:2px 0; vertical-align:middle;
+}
+.matrix-bracket { flex:0 0 9px; width:9px; border:2px solid var(--accent); }
+.matrix-bracket.left { border-right:0; border-radius:8px 0 0 8px; }
+.matrix-bracket.right { border-left:0; border-radius:0 8px 8px 0; }
+.result-grid { display:grid; gap:6px; padding:8px 10px; align-content:center; }
 .result-cell {
-  background:#0b1427;border:1px solid var(--line);
-  border-radius:6px;padding:10px;text-align:center;
-  min-width:65px;font-family:monospace;
+  background:var(--input); border:1px solid var(--line);
+  border-radius:7px; padding:9px 12px; text-align:center;
+  min-width:64px; font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size:14.5px; white-space:nowrap;
 }
-.message {color:var(--muted)}
+.result-cell.aug-sep { border-right:2px solid var(--accent); margin-right:3px; }
+details.steps {
+  border:1px solid var(--line); border-radius:12px;
+  background:var(--panel-2); overflow:hidden;
+}
+details.steps summary {
+  cursor:pointer; padding:11px 14px; font-weight:700; font-size:13.5px;
+  color:var(--muted); user-select:none; list-style:none;
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+}
+details.steps summary::-webkit-details-marker { display:none; }
+details.steps summary::after { content:"▾"; transition:transform .2s; }
+details.steps[open] summary::after { transform:rotate(180deg); }
+.steps-body {
+  padding:2px 14px 14px; display:flex; flex-direction:column; gap:14px;
+  border-top:1px solid var(--line);
+}
+.steps-body:empty { display:none; }
+.step { display:flex; gap:12px; align-items:flex-start; padding-top:10px; }
+.step-index {
+  flex:0 0 24px; width:24px; height:24px; border-radius:50%;
+  background:var(--accent); color:#071026; font-size:12px; font-weight:800;
+  display:grid; place-items:center; margin-top:1px;
+}
+.step-content { min-width:0; }
+.step-op {
+  font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size:13px; color:var(--text); margin-bottom:8px;
+}
+.step .matrix-wrap { margin-top:0; }
+#history { display:flex; flex-direction:column; gap:10px; max-height:320px; overflow-y:auto; padding-right:4px; }
+.history-item {
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:12px 14px; background:var(--panel-2);
+  border:1px solid var(--line); border-radius:12px; flex-wrap:wrap;
+}
+.history-title { font-weight:700; font-size:14px; }
+.history-meta { color:var(--muted); font-size:12px; margin-top:4px; }
 footer {
-  text-align:center;padding:30px;color:var(--muted);
-  border-top:1px solid var(--line);font-size:13px;
+  text-align:center; padding:30px 20px; color:var(--muted);
+  border-top:1px solid var(--line); font-size:13px; margin-top:20px;
 }
-@media(max-width:600px) {
-  header {padding:20px;display:block}
-  header small {display:block;margin-top:8px}
-  .panel {padding:17px}
+.toast {
+  position:fixed; left:50%; bottom:24px; z-index:50;
+  transform:translate(-50%, 16px); opacity:0; pointer-events:none;
+  background:var(--text); color:var(--bg);
+  padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700;
+  box-shadow:0 10px 30px rgba(0,0,0,.25); transition:opacity .2s, transform .2s;
+}
+.toast.show { opacity:1; transform:translate(-50%, 0); }
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@media (max-width:720px) {
+  .matrix-area { grid-template-columns:1fr; }
+  .matrix-area.single #matrixA { max-width:100%; }
+}
+@media (max-width:560px) {
+  header { padding:18px 5%; display:block; }
+  .header-right { justify-content:flex-start; margin-top:10px; }
+  main { margin-top:28px; padding:0 14px; }
+  .panel { padding:17px; border-radius:15px; }
+  .controls { grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); }
+  .actions button { flex:1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation:none !important; transition:none !important; }
 }
 </style>
 </head>
@@ -85,28 +272,44 @@ footer {
 
 <header>
   <div class="logo">Matrix<span>Lab.</span></div>
-  <small>Linear Algebra Toolkit · C Project</small>
+  <div class="header-right">
+    <small>Linear Algebra Toolkit · C Project</small>
+    <button class="icon-btn" id="themeToggle" title="Switch theme" aria-label="Switch theme">☀</button>
+  </div>
 </header>
 
 <main>
   <section class="hero">
     <h1>Explore the power of <span>matrices.</span></h1>
-    <p>A simple and interactive workspace for matrix operations,
-    Gaussian elimination and linear algebra calculations.</p>
+    <p>A fast and interactive workspace for matrix operations, Gaussian elimination,
+    linear systems and step-by-step solutions — from basic arithmetic to RREF.</p>
   </section>
 
   <section class="panel">
     <h2>01 / Select operation</h2>
     <div class="controls">
-      <div>
+      <div class="wide">
         <label for="operation">Operation</label>
         <select id="operation">
-          <option value="multiply">Matrix Multiplication</option>
-          <option value="rank">Matrix Rank</option>
-          <option value="det">Determinant</option>
-          <option value="inverse">Matrix Inverse</option>
-          <option value="ref">Row Echelon Form (REF)</option>
-          <option value="rref">Reduced Row Echelon Form (RREF)</option>
+          <optgroup label="Basic operations">
+            <option value="multiply">Matrix Multiplication (A × B)</option>
+            <option value="add">Matrix Addition (A + B)</option>
+            <option value="subtract">Matrix Subtraction (A − B)</option>
+            <option value="scalar">Scalar Multiplication (k · A)</option>
+            <option value="power">Matrix Power (A^k)</option>
+            <option value="transpose">Transpose (Aᵀ)</option>
+          </optgroup>
+          <optgroup label="Matrix analysis">
+            <option value="det">Determinant (|A|)</option>
+            <option value="trace">Trace (tr A)</option>
+            <option value="rank">Matrix Rank</option>
+            <option value="inverse">Matrix Inverse (A⁻¹)</option>
+            <option value="ref">Row Echelon Form (REF)</option>
+            <option value="rref">Reduced Row Echelon Form (RREF)</option>
+          </optgroup>
+          <optgroup label="Linear systems">
+            <option value="solve">Solve Linear System (A·x = b)</option>
+          </optgroup>
         </select>
       </div>
       <div>
@@ -121,14 +324,38 @@ footer {
         <label for="bcols">Columns of Matrix B</label>
         <input id="bcols" type="number" min="1" max="8" value="2">
       </div>
+      <div id="scalar-box" hidden>
+        <label for="scalar">Scalar k</label>
+        <input id="scalar" type="number" step="any" value="2">
+      </div>
+      <div id="power-box" hidden>
+        <label for="power">Exponent k</label>
+        <input id="power" type="number" step="1" value="2">
+      </div>
     </div>
-[26/12/2026 16:50] Sidali La: <div class="matrix-area">
-      <div>
-        <div class="matrix-title">Matrix A</div>
+    <p id="opHint" class="hint"></p>
+
+    <div class="matrix-area" id="matrixArea">
+      <div class="matrix-card">
+        <div class="matrix-card-head">
+          <div class="matrix-title">Matrix A</div>
+          <div class="matrix-tools">
+            <button class="chip" data-fill="random" data-target="matrixA">Random</button>
+            <button class="chip" data-fill="identity" data-target="matrixA">Identity</button>
+            <button class="chip" data-fill="zero" data-target="matrixA">Clear</button>
+          </div>
+        </div>
         <div id="matrixA" class="matrix-grid"></div>
       </div>
-      <div id="matrixB-box">
-        <div class="matrix-title">Matrix B</div>
+      <div class="matrix-card" id="matrixB-box">
+        <div class="matrix-card-head">
+          <div class="matrix-title" id="titleB">Matrix B</div>
+          <div class="matrix-tools">
+            <button class="chip" data-fill="random" data-target="matrixB">Random</button>
+            <button class="chip" data-fill="identity" data-target="matrixB">Identity</button>
+            <button class="chip" data-fill="zero" data-target="matrixB">Clear</button>
+          </div>
+        </div>
         <div id="matrixB" class="matrix-grid"></div>
       </div>
     </div>
@@ -138,209 +365,1077 @@ footer {
       <button class="secondary" id="generate">Update dimensions</button>
       <button class="secondary" id="reset">Reset</button>
     </div>
+    <p class="tip">Tip: paste a matrix from Excel / Google Sheets with <kbd>Ctrl</kbd>+<kbd>V</kbd>,
+    move between cells with arrow keys, and press <kbd>Enter</kbd> to calculate.</p>
   </section>
 
   <section class="panel">
-    <h2>02 / Results</h2>
-    <div id="result" class="message">
-      Your calculation results will appear here.
+    <div class="panel-head">
+      <h2>02 / Results</h2>
+      <div class="panel-head-tools">
+        <div class="seg" id="formatToggle" role="group" aria-label="Number format">
+          <button type="button" data-mode="decimal" class="active">Decimal</button>
+          <button type="button" data-mode="fraction">Fraction</button>
+        </div>
+        <button type="button" class="chip" id="copyResult" hidden>Copy result</button>
+      </div>
     </div>
+    <div id="result" class="placeholder" aria-live="polite">Your calculation results will appear here.</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>03 / History</h2>
+      <button type="button" class="chip" id="clearHistory">Clear history</button>
+    </div>
+    <div id="history"></div>
   </section>
 </main>
 
-<footer>
-  MatrixLab · Built by Sidali Laiourate · C / Linear Algebra Project
-</footer>
+<footer>MatrixLab · Built by Sidali Laiourate · C / Linear Algebra Project</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-const $ = id => document.getElementById(id);
-const eps = 1e-9;
+// ===== MATH CORE START =====
+const EPS = 1e-9;
 
-function dimensions() {
-  const r = Math.min(8, Math.max(1, Number($("rows").value) || 1));
-  const c = Math.min(8, Math.max(1, Number($("cols").value) || 1));
-  const bc = Math.min(8, Math.max(1, Number($("bcols").value) || 1));
-  $("rows").value = r;
-  $("cols").value = c;
-  $("bcols").value = bc;
-  return {r,c,bc};
+function cloneMatrix(a) { return a.map(row => [...row]); }
+function zeros(rows, cols) { return Array.from({length: rows}, () => Array(cols).fill(0)); }
+function identity(n) { return Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? 1 : 0)); }
+function clean(a) { return a.map(row => row.map(x => Math.abs(x) < EPS ? 0 : x)); }
+
+function fmtShort(x) {
+  if (!Number.isFinite(x)) return String(x);
+  if (Math.abs(x) < EPS) return "0";
+  let s = Number(x.toFixed(4)).toString();
+  return s === "-0" ? "0" : s;
 }
 
-function makeGrid(id, rows, cols, values) {
-  const box = $(id);
-  box.innerHTML = "";
-  box.style.gridTemplateColumns = repeat(${cols}, minmax(55px,1fr));
-  for(let i=0;i<rows;i++) {
-    for(let j=0;j<cols;j++) {
-      const input = document.createElement("input");
-      input.type = "number";
-      input.step = "any";
-      input.value = values?.[i]?.[j] ?? 0;
-      input.dataset.row = i;
-      input.dataset.col = j;
-      box.appendChild(input);
+/* Row reduction (Gauss-Jordan). pivotLimit = how many leading columns may hold pivots. */
+function rowReduce(input, options = {}) {
+  const reduced = options.reduced !== false;
+  const steps = options.steps ? [] : null;
+  const a = cloneMatrix(input);
+  const rows = a.length, cols = a[0].length;
+  const pivotLimit = options.pivotLimit ?? cols;
+  let pivotRow = 0;
+  const pivots = [];
+  const record = op => { if (steps) steps.push({ op, matrix: clean(cloneMatrix(a)) }); };
+
+  for (let col = 0; col < pivotLimit && pivotRow < rows; col++) {
+    let best = pivotRow;
+    for (let i = pivotRow + 1; i < rows; i++) {
+      if (Math.abs(a[i][col]) > Math.abs(a[best][col])) best = i;
+    }
+    if (Math.abs(a[best][col]) < EPS) continue;
+
+    if (best !== pivotRow) {
+      [a[pivotRow], a[best]] = [a[best], a[pivotRow]];
+      record(`R${pivotRow + 1} ↔ R${best + 1}`);
+    }
+    const pivot = a[pivotRow][col];
+    if (Math.abs(pivot - 1) > EPS) {
+      for (let j = 0; j < cols; j++) a[pivotRow][j] /= pivot;
+      record(`R${pivotRow + 1} ← R${pivotRow + 1} ÷ ${fmtShort(pivot)}`);
+    }
+    const start = reduced ? 0 : pivotRow + 1;
+    for (let i = start; i < rows; i++) {
+      if (i === pivotRow) continue;
+      const factor = a[i][col];
+      if (Math.abs(factor) < EPS) continue;
+      for (let j = 0; j < cols; j++) a[i][j] -= factor * a[pivotRow][j];
+      const sign = factor > 0 ? "−" : "+";
+      record(`R${i + 1} ← R${i + 1} ${sign} ${fmtShort(Math.abs(factor))}·R${pivotRow + 1}`);
+    }
+    pivots.push(col);
+    pivotRow++;
+  }
+  return { matrix: clean(a), rank: pivots.length, pivots, steps };
+}
+
+/* Determinant by Gaussian elimination with partial pivoting. */
+function determinant(input) {
+  const n = input.length;
+  if (n !== input[0].length) throw new Error("Determinant requires a square matrix.");
+  const a = cloneMatrix(input);
+  const steps = [];
+  let det = 1, sign = 1;
+
+  for (let col = 0; col < n; col++) {
+    let p = col;
+    for (let i = col + 1; i < n; i++) {
+      if (Math.abs(a[i][col]) > Math.abs(a[p][col])) p = i;
+    }
+    if (Math.abs(a[p][col]) < EPS) return { value: 0, steps };
+    if (p !== col) {
+      [a[p], a[col]] = [a[col], a[p]];
+      sign *= -1;
+      steps.push({ op: `R${col + 1} ↔ R${p + 1}  (sign flips)`, matrix: clean(cloneMatrix(a)) });
+    }
+    const pivot = a[col][col];
+    det *= pivot;
+    for (let i = col + 1; i < n; i++) {
+      const factor = a[i][col] / pivot;
+      if (Math.abs(factor) < EPS) continue;
+      for (let j = col; j < n; j++) a[i][j] -= factor * a[col][j];
+      const op = `R${i + 1} ← R${i + 1} ${factor > 0 ? "−" : "+"} ${fmtShort(Math.abs(factor))}·R${col + 1}`;
+      steps.push({ op, matrix: clean(cloneMatrix(a)) });
     }
   }
+  const value = det * sign;
+  return { value: Math.abs(value) < EPS ? 0 : value, steps };
 }
 
-function readGrid(id, rows, cols) {
-  const inputs = $(id).querySelectorAll("input");
-  const a = Array.from({length:rows},()=>Array(cols).fill(0));
-  inputs.forEach(input => {
-    if(input.value.trim()==="") throw Error("Please fill in every matrix entry.");
-    const value = Number(input.value);
-    if(!Number.isFinite(value)) throw Error("Invalid matrix value.");
-    a[Number(input.dataset.row)][Number(input.dataset.col)] = value;
+function inverse(input) {
+  const n = input.length;
+  if (n !== input[0].length) throw new Error("Inverse requires a square matrix.");
+  const aug = input.map((row, i) => [...row, ...Array.from({length: n}, (_, j) => i === j ? 1 : 0)]);
+  const res = rowReduce(aug, { reduced: true, pivotLimit: n, steps: true });
+  if (res.rank < n) throw new Error("This matrix is singular — its determinant is 0, so it has no inverse.");
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (Math.abs(res.matrix[i][j] - (i === j ? 1 : 0)) > 1e-6) {
+        throw new Error("This matrix is singular — it has no inverse.");
+      }
+    }
+  }
+  return { value: res.matrix.map(row => row.slice(n)), steps: res.steps };
+}
+
+function multiply(a, b) {
+  if (a[0].length !== b.length) {
+    throw new Error(`Cannot multiply: columns of A (${a[0].length}) must equal rows of B (${b.length}).`);
+  }
+  const p = zeros(a.length, b[0].length);
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < b[0].length; j++) {
+      let sum = 0;
+      for (let k = 0; k < b.length; k++) sum += a[i][k] * b[k][j];
+      p[i][j] = sum;
+    }
+  }
+  return clean(p);
+}
+
+function addMatrices(a, b) {
+  if (a.length !== b.length || a[0].length !== b[0].length) {
+    throw new Error("Addition requires matrices of the same size.");
+  }
+  return clean(a.map((row, i) => row.map((v, j) => v + b[i][j])));
+}
+
+function subtractMatrices(a, b) {
+  if (a.length !== b.length || a[0].length !== b[0].length) {
+    throw new Error("Subtraction requires matrices of the same size.");
+  }
+  return clean(a.map((row, i) => row.map((v, j) => v - b[i][j])));
+}
+
+function scaleMatrix(a, k) {
+  if (!Number.isFinite(k)) throw new Error("Scalar k must be a finite number.");
+  return clean(a.map(row => row.map(v => v * k)));
+}
+
+function transpose(a) { return a[0].map((_, j) => a.map(row => row[j])); }
+
+function trace(a) {
+  if (a.length !== a[0].length) throw new Error("Trace requires a square matrix.");
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += a[i][i];
+  return Math.abs(sum) < EPS ? 0 : sum;
+}
+
+function matrixPower(a, k) {
+  if (a.length !== a[0].length) throw new Error("Matrix power requires a square matrix.");
+  if (!Number.isInteger(k)) throw new Error("Exponent k must be an integer.");
+  if (k === 0) return identity(a.length);
+  let base = cloneMatrix(a);
+  let exp = k;
+  if (exp < 0) {
+    try { base = inverse(a).value; }
+    catch (e) { throw new Error("A is singular, so a negative power of A is undefined."); }
+    exp = -exp;
+  }
+  let result = identity(a.length);
+  while (exp > 0) {
+    if (exp & 1) result = multiply(result, base);
+    exp = Math.floor(exp / 2);
+    if (exp > 0) base = multiply(base, base);
+  }
+  return clean(result);
+}
+
+/* Solve A x = b (b is an m x 1 matrix). Returns status: unique | infinite | inconsistent. */
+function solveSystem(a, b) {
+  const m = a.length, n = a[0].length;
+  if (b.length !== m) throw new Error("The vector b must have the same number of rows as A.");
+  const aug = a.map((row, i) => [...row, b[i][0]]);
+  const res = rowReduce(aug, { reduced: true, pivotLimit: n, steps: true });
+  const rankA = res.rank;
+  let rankAug = 0;
+  for (let i = 0; i < m; i++) {
+    if (res.matrix[i].some(v => Math.abs(v) > EPS)) rankAug++;
+  }
+  for (let i = 0; i < m; i++) {
+    const zeroCoeffs = res.matrix[i].slice(0, n).every(v => Math.abs(v) < EPS);
+    if (zeroCoeffs && Math.abs(res.matrix[i][n]) > EPS) {
+      return { status: "inconsistent", rankA, rankAug, rref: res.matrix, steps: res.steps };
+    }
+  }
+  const x0 = zeros(n, 1);
+  for (let r = 0; r < rankA; r++) x0[res.pivots[r]][0] = res.matrix[r][n];
+  if (rankA === n) return { status: "unique", rankA, rankAug, solution: clean(x0), steps: res.steps };
+
+  const free = [];
+  for (let col = 0; col < n; col++) if (!res.pivots.includes(col)) free.push(col);
+  const basis = free.map(f => {
+    const v = zeros(n, 1);
+    v[f][0] = 1;
+    for (let r = 0; r < rankA; r++) v[res.pivots[r]][0] = -res.matrix[r][f];
+    return clean(v);
+  });
+  return { status: "infinite", rankA, rankAug, particular: clean(x0), basis, free, steps: res.steps };
+}
+// ===== MATH CORE END =====
+/* ================= UI HELPERS & NUMBER FORMATTING ================= */
+const $ = id => document.getElementById(id);
+function el(tag, className) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  return node;
+}
+
+let toastTimer = null;
+function showToast(message) {
+  const t = $("toast");
+  t.textContent = message;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+let displayMode = "decimal";
+try {
+  const savedFmt = localStorage.getItem("matrixlab-format");
+  if (savedFmt === "fraction" || savedFmt === "decimal") displayMode = savedFmt;
+} catch (e) {}
+
+/* Try to write a decimal as a small fraction (continued fractions). */
+function toFraction(x) {
+  const sign = x < 0 ? "-" : "";
+  const v = Math.abs(x);
+  if (!Number.isFinite(v)) return null;
+  if (Number.isInteger(v)) return v < 1e12 ? sign + String(v) : null;
+  if (v > 1e9 || v < 1e-9) return null;
+  let b = v, h1 = 1, h0 = 0, k1 = 0, k0 = 1;
+  for (let i = 0; i < 32; i++) {
+    const a = Math.floor(b);
+    const h2 = a * h1 + h0;
+    const k2 = a * k1 + k0;
+    if (k2 > 9999 || h2 > 1e9) break;
+    h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+    if (Math.abs(v - h1 / k1) <= 1e-9 * Math.max(1, v)) {
+      return k1 === 1 ? sign + String(h1) : `${sign}${h1}/${k1}`;
+    }
+    const frac = b - a;
+    if (frac < 1e-12) break;
+    b = 1 / frac;
+  }
+  return null;
+}
+
+function formatValue(x) {
+  if (typeof x !== "number" || !Number.isFinite(x)) return String(x);
+  if (Math.abs(x) < EPS) return "0";
+  if (displayMode === "fraction") {
+    const f = toFraction(x);
+    if (f !== null) return f;
+  }
+  const s = Number(x.toFixed(4)).toString();
+  return s === "-0" || s === "0" ? "0" : s;
+}
+
+function fullPrecision(x) {
+  if (typeof x !== "number" || !Number.isFinite(x)) return String(x);
+  if (Math.abs(x) < EPS) return "0";
+  return String(Number(x.toPrecision(12)));
+}
+
+function parseEntry(raw) {
+  const s = String(raw).trim().replace(",", ".");
+  if (s === "") return null;
+  const v = Number(s);
+  return Number.isFinite(v) ? v : NaN;
+}
+
+/* ================= MATRIX INPUT GRID ================= */
+function snapshotGrid(id) {
+  const box = $(id);
+  if (!box || !box.dataset.rows || !box.dataset.cols) return null;
+  const rows = Number(box.dataset.rows), cols = Number(box.dataset.cols);
+  const out = Array.from({length: rows}, () => Array(cols).fill(""));
+  box.querySelectorAll("input").forEach(inp => {
+    const r = Number(inp.dataset.row), c = Number(inp.dataset.col);
+    if (out[r] && c < cols) out[r][c] = inp.value;
+  });
+  return out;
+}
+
+function buildGrid(id, rows, cols, values) {
+  const box = $(id);
+  box.innerHTML = "";
+  box.dataset.rows = rows;
+  box.dataset.cols = cols;
+  box.style.gridTemplateColumns = `repeat(${cols}, minmax(52px, 1fr))`;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.inputMode = "decimal";
+      inp.autocomplete = "off";
+      inp.spellcheck = false;
+      let value = values && values[i] && values[i][j] !== undefined && values[i][j] !== null ? values[i][j] : "0";
+      inp.value = String(value);
+      inp.dataset.row = i;
+      inp.dataset.col = j;
+      inp.setAttribute("aria-label", `${id === "matrixA" ? "Matrix A" : "Matrix B"} row ${i + 1} column ${j + 1}`);
+      frag.appendChild(inp);
+    }
+  }
+  box.appendChild(frag);
+}
+
+function ensureGrid(id, rows, cols, values, force) {
+  const box = $(id);
+  if (!force && box.childElementCount && box.dataset.rows === String(rows) && box.dataset.cols === String(cols)) return;
+  buildGrid(id, rows, cols, values);
+}
+
+function readGrid(id, rows, cols, label) {
+  const box = $(id);
+  const a = zeros(rows, cols);
+  box.querySelectorAll("input").forEach(inp => {
+    const i = Number(inp.dataset.row), j = Number(inp.dataset.col);
+    const raw = inp.value.trim();
+    if (raw === "") {
+      inp.focus();
+      throw new Error(`Please fill in every entry — ${label}, row ${i + 1}, column ${j + 1} is empty.`);
+    }
+    const value = parseEntry(raw);
+    if (Number.isNaN(value)) {
+      inp.focus();
+      throw new Error(`Invalid number in ${label}, row ${i + 1}, column ${j + 1}: "${raw}".`);
+    }
+    a[i][j] = value;
   });
   return a;
 }
 
-function showMatrix(a) {
-  const box = document.createElement("div");
-  box.className = "result-grid";
-  box.style.gridTemplateColumns = repeat(${a[0].length}, minmax(65px,1fr));
-  a.forEach(row => row.forEach(value => {
-    const cell = document.createElement("div");
-    cell.className = "result-cell";
-    cell.textContent = Math.abs(value)<eps ? "0.0000" : Number(value.toFixed(4)).toString();
-    box.appendChild(cell);
+/* ================= LAYOUT / OPERATION RULES ================= */
+function clampDim(id) {
+  let v = parseInt($(id).value, 10);
+  if (!Number.isFinite(v)) v = 1;
+  v = Math.min(8, Math.max(1, v));
+  $(id).value = v;
+  return v;
+}
+
+function getDims() {
+  return { r: clampDim("rows"), c: clampDim("cols"), bc: clampDim("bcols") };
+}
+
+let layout = null;
+let currentSig = null;
+
+function computeLayout(op, dims) {
+  const { r, c, bc } = dims;
+  const square = r === c;
+  const info = {
+    r, c, bc, op, showB: false, bRows: r, bCols: c, bLabel: "Matrix B",
+    extra: null, square, hint: "", warn: false
+  };
+  switch (op) {
+    case "multiply":
+      info.showB = true;
+      info.bRows = c; info.bCols = bc; info.extra = "bcols";
+      info.hint = `Columns of A (${c}) must match rows of B (${c}). B is ${c}×${bc}, and the result will be ${r}×${bc}.`;
+      break;
+    case "add":
+    case "subtract":
+      info.showB = true;
+      info.bRows = r; info.bCols = c;
+      info.hint = `A and B must have the same size (${r}×${c}). The result will be ${r}×${c}.`;
+      break;
+    case "solve":
+      info.showB = true;
+      info.bRows = r; info.bCols = 1; info.bLabel = "Vector b";
+      info.hint = `A is the ${r}×${c} coefficient matrix and b is a ${r}×1 column vector. Solves A·x = b for the ${c} unknown${c > 1 ? "s" : ""}.`;
+      break;
+    case "scalar":
+      info.extra = "scalar";
+      info.hint = `Every entry of A is multiplied by k. The result will be ${r}×${c}.`;
+      break;
+    case "power":
+      info.extra = "power";
+      if (square) {
+        info.hint = `A is ${r}×${r}. Exponent k must be an integer (k < 0 uses A⁻¹, k = 0 returns the identity matrix).`;
+      } else {
+        info.hint = `⚠ Matrix power requires a square matrix — A is currently ${r}×${c}. Make rows and columns equal.`;
+        info.warn = true;
+      }
+      break;
+    case "transpose":
+      info.hint = `Rows and columns are swapped. The result will be ${c}×${r}.`;
+      break;
+    case "det":
+    case "trace":
+    case "inverse":
+      if (square) {
+        info.hint = `Requires a square matrix — A is ${r}×${r}.`;
+      } else {
+        const name = op === "det" ? "Determinant" : op === "trace" ? "Trace" : "Inverse";
+        info.hint = `⚠ ${name} requires a square matrix — A is currently ${r}×${c}.`;
+        info.warn = true;
+      }
+      break;
+    case "rank":
+      info.hint = `Works on any matrix. Rank ≤ min(${r}, ${c}), and nullity = ${c} − rank.`;
+      break;
+    case "ref":
+    case "rref":
+      info.hint = `Works on any ${r}×${c} matrix. Row operations preserve the rank and the solution set of a linear system.`;
+      break;
+  }
+  return info;
+}
+
+function syncLayout(force = false) {
+  const dims = getDims();
+  const op = $("operation").value;
+  const sig = `${op}|${dims.r}|${dims.c}|${dims.bc}`;
+  if (!force && sig === currentSig) return;
+
+  const prevA = snapshotGrid("matrixA");
+  const prevB = snapshotGrid("matrixB");
+  const info = computeLayout(op, dims);
+
+  $("bcols-box").hidden = info.extra !== "bcols";
+  $("scalar-box").hidden = info.extra !== "scalar";
+  $("power-box").hidden = info.extra !== "power";
+  $("matrixB-box").style.display = info.showB ? "" : "none";
+  $("titleB").textContent = info.bLabel;
+  $("matrixArea").classList.toggle("single", !info.showB);
+
+  ensureGrid("matrixA", dims.r, dims.c, prevA, force);
+  if (info.showB) ensureGrid("matrixB", info.bRows, info.bCols, prevB, force);
+
+  const hint = $("opHint");
+  hint.textContent = info.hint;
+  hint.classList.toggle("warn", info.warn);
+
+  layout = info;
+  currentSig = sig;
+}
+/* ================= RESULT RENDERING ================= */
+function parseNumberValue(raw, name) {
+  const s = String(raw).trim().replace(",", ".");
+  if (s === "") throw new Error(`${name} is required.`);
+  const v = Number(s);
+  if (!Number.isFinite(v)) throw new Error(`${name} must be a valid number.`);
+  return v;
+}
+
+function matrixElement(matrix, opts = {}) {
+  const wrap = el("div", "matrix-wrap");
+  const left = el("span", "matrix-bracket left");
+  const right = el("span", "matrix-bracket right");
+  const grid = el("div", "result-grid");
+  const cols = matrix[0] ? matrix[0].length : 1;
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(64px, max-content))`;
+  matrix.forEach(row => row.forEach((value, j) => {
+    const cell = el("div", "result-cell");
+    cell.textContent = formatValue(value);
+    cell.title = fullPrecision(value);
+    if (opts.augment && j === opts.augment - 1) cell.classList.add("aug-sep");
+    grid.appendChild(cell);
   }));
-  return box;
+  wrap.append(left, grid, right);
+  return wrap;
 }
 
-function clean(a) {
-  return a.map(row => row.map(x => Math.abs(x)<eps ? 0 : x));
+function renderSteps(block) {
+  const details = el("details", "steps result-block");
+  const summary = el("summary");
+  summary.textContent = block.title || "Step-by-step";
+  const body = el("div", "steps-body");
+  details.append(summary, body);
+  details.addEventListener("toggle", () => {
+    if (!details.open || body.dataset.rendered) return;
+    body.dataset.rendered = "1";
+    const frag = document.createDocumentFragment();
+    block.steps.forEach((step, idx) => {
+      const row = el("div", "step");
+      const num = el("div", "step-index");
+      num.textContent = idx + 1;
+      const content = el("div", "step-content");
+      const op = el("div", "step-op");
+      op.textContent = step.op;
+      content.append(op, matrixElement(step.matrix, { augment: block.augment }));
+      row.append(num, content);
+      frag.appendChild(row);
+    });
+    body.appendChild(frag);
+  });
+  return details;
 }
 
-function echelon(a, reduced=false) {
-  a = a.map(row=>[...row]);
-  let pivotRow=0, rank=0;
-  for(let col=0;col<a[0].length && pivotRow<a.length;col++) {
-    let best=pivotRow;
-    for(let i=pivotRow+1;i<a.length;i++)
-      if(Math.abs(a[i][col])>Math.abs(a[best][col])) best=i;
-    if(Math.abs(a[best][col])<eps) continue;
-
-    [a[pivotRow],a[best]]=[a[best],a[pivotRow]];
-    const pivot=a[pivotRow][col];
-    for(let j=0;j<a[0].length;j++) a[pivotRow][j]/=pivot;
-
-    const start=reduced?0:pivotRow+1;
-    for(let i=start;i<a.length;i++) {
-      if(i===pivotRow) continue;
-      const factor=a[i][col];
-      for(let j=0;j<a[0].length;j++)
-        a[i][j]-=factor*a[pivotRow][j];
-    }
-    pivotRow++;
-    rank++;
+function renderBlock(block) {
+  if (block.type === "text") {
+    const d = el("div", "result-block result-text");
+    d.innerHTML = block.text;
+    return d;
   }
-  return {matrix:clean(a),rank};
-}
-
-function determinant(a) {
-  if(a.length!==a[0].length) throw Error("Determinant requires a square matrix.");
-  a=a.map(row=>[...row]);
-  let det=1, sign=1, n=a.length;
-  for(let col=0;col<n;col++) {
-    let p=col;
-    for(let i=col+1;i<n;i++)
-      if(Math.abs(a[i][col])>Math.abs(a[p][col])) p=i;
-    if(Math.abs(a[p][col])<eps) return 0;
-    if(p!==col) {[a[p],a[col]]=[a[col],a[p]];sign*=-1;}
-    const pivot=a[col][col];
-    det*=pivot;
-    for(let i=col+1;i<n;i++) {
-      const factor=a[i][col]/pivot;
-      for(let j=col+1;j<n;j++) a[i][j]-=factor*a[col][j];
-    }
+  if (block.type === "note") {
+    const d = el("div", "result-block note");
+    d.textContent = block.text;
+    return d;
   }
-  return Math.abs(det*sign)<eps?0:det*sign;
-}
-[26/12/2026 16:50] Sidali La: function inverse(a) {
-  if(a.length!==a[0].length) throw Error("Inverse requires a square matrix.");
-  const n=a.length;
-  const aug=a.map((row,i)=>[
-    ...row,...Array.from({length:n},(_,j)=>i===j?1:0)
-  ]);
-  const result=echelon(aug,true).matrix;
-  for(let i=0;i<n;i++)
-    for(let j=0;j<n;j++)
-      if(Math.abs(result[i][j]-(i===j?1:0))>eps)
-        throw Error("This matrix is singular and has no inverse.");
-  return result.map(row=>row.slice(n));
-}
-
-function multiply(a,b) {
-  if(a[0].length!==b.length)
-    throw Error("Columns of A must equal rows of B.");
-  const p=Array.from({length:a.length},()=>Array(b[0].length).fill(0));
-  for(let i=0;i<a.length;i++)
-    for(let j=0;j<b[0].length;j++)
-      for(let k=0;k<b.length;k++)
-        p[i][j]+=a[i][k]*b[k][j];
-  return p;
-}
-
-function update() {
-  const {r,c,bc}=dimensions();
-  const op=$("operation").value;
-  $("matrixB-box").style.display=op==="multiply"?"block":"none";
-  $("bcols-box").style.display=op==="multiply"?"block":"none";
-  makeGrid("matrixA",r,c);
-  if(op==="multiply") makeGrid("matrixB",c,bc);
+  if (block.type === "callout") {
+    const d = el("div", `result-block callout ${block.tone || "ok"}`);
+    d.textContent = block.text;
+    return d;
+  }
+  if (block.type === "scalar") {
+    const wrap = el("div", "result-block scalar-wrap");
+    const label = el("div", "block-label");
+    label.textContent = block.label;
+    const val = el("div", "scalar-value");
+    val.textContent = formatValue(block.value);
+    val.title = fullPrecision(block.value);
+    wrap.append(label, val);
+    return wrap;
+  }
+  if (block.type === "matrix") {
+    const wrap = el("div", "result-block");
+    if (block.label) {
+      const label = el("div", "block-label");
+      label.textContent = block.label;
+      wrap.appendChild(label);
+    }
+    wrap.appendChild(matrixElement(block.matrix, { augment: block.augment }));
+    return wrap;
+  }
+  if (block.type === "steps") return renderSteps(block);
+  return el("div");
 }
 
-$("generate").addEventListener("click",update);
-$("operation").addEventListener("change",update);
-["rows","cols","bcols"].forEach(id => $(id).addEventListener("change",update));
+function updateFormatButtons() {
+  $("formatToggle").querySelectorAll("button[data-mode]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === displayMode);
+  });
+}
 
-$("reset").addEventListener("click",()=>{
-  $("rows").value=2;
-  $("cols").value=2;
-  $("bcols").value=2;
-  $("operation").value="multiply";
-  $("result").textContent="Your calculation results will appear here.";
-  update();
-});
+function renderView(view) {
+  const out = $("result");
+  out.className = "";
+  out.innerHTML = "";
+  const header = el("div", "result-header");
+  const title = el("div", "result-title");
+  title.textContent = view.title;
+  header.appendChild(title);
+  (view.badges || []).forEach(text => {
+    const badge = el("span", "badge");
+    badge.textContent = text;
+    header.appendChild(badge);
+  });
+  out.appendChild(header);
+  (view.blocks || []).filter(Boolean).forEach(block => out.appendChild(renderBlock(block)));
+  $("copyResult").hidden = false;
+}
 
-$("calculate").addEventListener("click",()=>{
+function renderError(message) {
+  const out = $("result");
+  out.className = "";
+  out.innerHTML = "";
+  const header = el("div", "result-header");
+  const title = el("div", "result-title error");
+  title.textContent = "Calculation error";
+  header.appendChild(title);
+  out.appendChild(header);
+  const box = el("div", "result-block callout error");
+  box.textContent = message;
+  out.appendChild(box);
+  $("copyResult").hidden = true;
+}
+
+function viewToText(view) {
+  const lines = [view.title];
+  if (view.badges && view.badges.length) lines.push(view.badges.join(" | "));
+  (view.blocks || []).filter(Boolean).forEach(block => {
+    if (block.type === "matrix") {
+      if (block.label) lines.push(block.label);
+      lines.push(block.matrix.map(row => row.map(formatValue).join("\t")).join("\n"));
+    } else if (block.type === "scalar") {
+      lines.push(`${block.label} = ${formatValue(block.value)}`);
+    } else if (block.type === "callout" || block.type === "note" || block.type === "text") {
+      lines.push(block.text.replace(/<[^>]*>/g, ""));
+    }
+  });
+  return lines.join("\n");
+}
+
+/* ================= OPERATIONS ================= */
+function runOperation(op, a, b, extra, dims) {
+  const rows = a.length, cols = a[0].length;
+  const stepsBlock = (steps, title, augment) =>
+    steps && steps.length ? { type: "steps", title: `${title} (${steps.length} step${steps.length > 1 ? "s" : ""})`, steps, augment } : null;
+
+  switch (op) {
+    case "multiply": {
+      const res = multiply(a, b);
+      return {
+        title: "Matrix Multiplication (A × B)",
+        badges: [`Result ${res.length}×${res[0].length}`, `A ${rows}×${cols} · B ${b.length}×${b[0].length}`],
+        blocks: [{ type: "matrix", label: "A × B", matrix: res }]
+      };
+    }
+    case "add":
+    case "subtract": {
+      const res = op === "add" ? addMatrices(a, b) : subtractMatrices(a, b);
+      return {
+        title: op === "add" ? "Matrix Addition (A + B)" : "Matrix Subtraction (A − B)",
+        badges: [`Result ${res.length}×${res[0].length}`],
+        blocks: [{ type: "matrix", label: op === "add" ? "A + B" : "A − B", matrix: res }]
+      };
+    }
+    case "scalar": {
+      const k = extra.scalar;
+      const res = scaleMatrix(a, k);
+      return {
+        title: "Scalar Multiplication (k · A)",
+        badges: [`k = ${fmtShort(k)}`, `Result ${rows}×${cols}`],
+        blocks: [{ type: "matrix", label: `${fmtShort(k)} · A`, matrix: res }]
+      };
+    }
+    case "power": {
+      const k = extra.power;
+      if (!Number.isInteger(k)) throw new Error("Exponent k must be an integer.");
+      if (Math.abs(k) > 100) throw new Error("Exponent too large — please use |k| ≤ 100.");
+      const res = matrixPower(a, k);
+      return {
+        title: `Matrix Power (A^${k})`,
+        badges: [`k = ${k}`, `Result ${res.length}×${res[0].length}`],
+        blocks: [{ type: "matrix", label: `A^${k}`, matrix: res }]
+      };
+    }
+    case "transpose": {
+      const res = transpose(a);
+      return {
+        title: "Matrix Transpose (Aᵀ)",
+        badges: [`Result ${res.length}×${res[0].length}`],
+        blocks: [{ type: "matrix", label: "Aᵀ", matrix: res }]
+      };
+    }
+    case "det": {
+      const res = determinant(a);
+      return {
+        title: "Determinant (|A|)",
+        badges: [`Matrix ${rows}×${cols}`],
+        blocks: [
+          { type: "scalar", label: "det(A)", value: res.value },
+          { type: "note", text: "Row additions do not change the determinant; every row swap flips its sign. The determinant is the product of the pivots times that sign." },
+          stepsBlock(res.steps, "Elimination steps", 0)
+        ]
+      };
+    }
+    case "trace": {
+      return {
+        title: "Matrix Trace (tr A)",
+        badges: [`Matrix ${rows}×${cols}`],
+        blocks: [
+          { type: "scalar", label: "tr(A)", value: trace(a) },
+          { type: "note", text: "The trace is the sum of the main diagonal entries." }
+        ]
+      };
+    }
+    case "rank": {
+      const res = rowReduce(a, { reduced: true, steps: true });
+      const nullity = cols - res.rank;
+      const pivotText = res.pivots.length ? res.pivots.map(p => p + 1).join(", ") : "none";
+      return {
+        title: "Matrix Rank",
+        badges: [`rank(A) = ${res.rank}`, `nullity = ${nullity}`, `Matrix ${rows}×${cols}`],
+        blocks: [
+          { type: "callout", tone: "ok", text: `Rank of A = ${res.rank} · Nullity of A = ${cols} − ${res.rank} = ${nullity}.` },
+          { type: "matrix", label: `RREF(A) · pivot columns: ${pivotText}`, matrix: res.matrix },
+          stepsBlock(res.steps, "Row reduction steps", 0)
+        ]
+      };
+    }
+    case "inverse": {
+      const res = inverse(a);
+      return {
+        title: "Matrix Inverse (A⁻¹)",
+        badges: [`Matrix ${rows}×${cols}`, "A · A⁻¹ = I"],
+        blocks: [
+          { type: "matrix", label: "A⁻¹", matrix: res.value },
+          stepsBlock(res.steps, "Gauss–Jordan steps on [A | I]", rows)
+        ]
+      };
+    }
+    case "ref":
+    case "rref": {
+      const reduced = op === "rref";
+      const res = rowReduce(a, { reduced, steps: true });
+      const nullity = cols - res.rank;
+      return {
+        title: reduced ? "Reduced Row Echelon Form (RREF)" : "Row Echelon Form (REF)",
+        badges: [`rank = ${res.rank}`, `nullity = ${nullity}`, `Matrix ${rows}×${cols}`],
+        blocks: [
+          { type: "matrix", label: reduced ? "RREF(A)" : "REF(A)", matrix: res.matrix },
+          stepsBlock(res.steps, "Row operations", 0)
+        ]
+      };
+    }
+    case "solve": {
+      const n = cols;
+      const res = solveSystem(a, b);
+      if (res.status === "unique") {
+        return {
+          title: "Solve Linear System (A·x = b)",
+          badges: [`rank(A) = ${res.rankA} = unknowns (${n})`, `A ${rows}×${n}`],
+          blocks: [
+            { type: "callout", tone: "ok", text: `Unique solution — x has ${n} component${n > 1 ? "s" : ""}.` },
+            { type: "matrix", label: "Solution vector x", matrix: res.solution },
+            stepsBlock(res.steps, "Gauss–Jordan steps on [A | b]", n)
+          ]
+        };
+      }
+      if (res.status === "infinite") {
+        const blocks = [
+          { type: "callout", tone: "warn", text: `Infinitely many solutions — ${res.free.length} free variable${res.free.length > 1 ? "s" : ""}: ${res.free.map(f => "x" + (f + 1)).join(", ")}.` },
+          { type: "matrix", label: "Particular solution x₀ (free variables = 0)", matrix: res.particular }
+        ];
+        res.basis.forEach((v, i) => {
+          blocks.push({ type: "matrix", label: `Null-space basis vector v${i + 1} (for x${res.free[i] + 1})`, matrix: v });
+        });
+        blocks.push({
+          type: "note",
+          text: "General solution: x = x₀ + " + res.free.map((_, i) => `t${i + 1}·v${i + 1}`).join(" + ") + ", where the t parameters are arbitrary real numbers."
+        });
+        const sb = stepsBlock(res.steps, "Gauss–Jordan steps on [A | b]", n);
+        if (sb) blocks.push(sb);
+        return {
+          title: "Solve Linear System (A·x = b)",
+          badges: [`rank(A) = ${res.rankA} < unknowns (${n})`, `${res.free.length} free variable${res.free.length > 1 ? "s" : ""}`],
+          blocks
+        };
+      }
+      return {
+        title: "Solve Linear System (A·x = b)",
+        badges: [`rank(A) = ${res.rankA}`, `rank([A | b]) = ${res.rankAug}`],
+        blocks: [
+          { type: "callout", tone: "error", text: "The system is inconsistent — no solution exists." },
+          { type: "matrix", label: "RREF([A | b])", matrix: res.rref, augment: n },
+          stepsBlock(res.steps, "Gauss–Jordan steps on [A | b]", n)
+        ]
+      };
+    }
+    default:
+      throw new Error("Unknown operation.");
+  }
+}
+/* ================= CALCULATE ================= */
+let lastView = null;
+
+function calculate(skipHistory = false) {
   try {
-    const {r,c,bc}=dimensions();
-    const op=$("operation").value;
-    const a=readGrid("matrixA",r,c);
-    const output=$("result");
-    output.innerHTML="";
-
-    if(op==="multiply") {
-      const b=readGrid("matrixB",c,bc);
-      const p=multiply(a,b);
-      output.append("Matrix product (A × B):");
-      output.appendChild(showMatrix(p));
-    }
-    else if(op==="rank") {
-      const result=echelon(a,false);
-      output.textContent="Rank of A = "+result.rank;
-    }
-    else if(op==="det") {
-      output.textContent="Determinant of A = "+determinant(a).toFixed(6);
-    }
-    else if(op==="inverse") {
-      output.append("Inverse of A:");
-      output.appendChild(showMatrix(inverse(a)));
-    }
-    else {
-      const result=echelon(a,op==="rref");
-      output.append(op==="ref"?"Row Echelon Form (REF):":"Reduced Row Echelon Form (RREF):");
-      output.appendChild(showMatrix(result.matrix));
-      output.append("Rank = "+result.rank);
-    }
-  } catch(error) {
-    $("result").textContent="Error: "+error.message;
+    syncLayout();
+    const dims = { r: layout.r, c: layout.c, bc: layout.bc };
+    const op = layout.op;
+    const a = readGrid("matrixA", layout.r, layout.c, "Matrix A");
+    let b = null;
+    if (layout.showB) b = readGrid("matrixB", layout.bRows, layout.bCols, layout.bLabel);
+    const extra = {
+      scalar: op === "scalar" ? parseNumberValue($("scalar").value, "Scalar k") : null,
+      power: op === "power" ? parseNumberValue($("power").value, "Exponent k") : null
+    };
+    const view = runOperation(op, a, b, extra, dims);
+    lastView = view;
+    renderView(view);
+    if (!skipHistory) recordHistory(view);
+  } catch (err) {
+    lastView = null;
+    renderError(err && err.message ? err.message : String(err));
   }
+}
+
+/* ================= HISTORY ================= */
+const HISTORY_KEY = "matrixlab-history-v1";
+let history = [];
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr)
+      ? arr.filter(item => item && typeof item.op === "string" && Array.isArray(item.a)).slice(0, 10)
+      : [];
+  } catch (e) { return []; }
+}
+
+function saveHistory() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (e) {}
+}
+
+function formatHistoryTime(ts) {
+  try {
+    return new Date(ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch (e) { return ""; }
+}
+
+function recordHistory(view) {
+  const dimsText = `A ${layout.r}×${layout.c}` +
+    (layout.showB ? `, ${layout.bLabel} ${layout.bRows}×${layout.bCols}` : "");
+  history.unshift({
+    op: layout.op,
+    title: view.title,
+    r: layout.r, c: layout.c, bc: layout.bc,
+    a: snapshotGrid("matrixA"),
+    b: layout.showB ? snapshotGrid("matrixB") : null,
+    scalar: $("scalar").value,
+    power: $("power").value,
+    dimsText,
+    time: Date.now()
+  });
+  if (history.length > 10) history.length = 10;
+  saveHistory();
+  renderHistory();
+}
+
+function renderHistory() {
+  const box = $("history");
+  box.innerHTML = "";
+  if (!history.length) {
+    const p = el("p", "placeholder");
+    p.textContent = "No calculations yet. Your last 10 calculations will appear here.";
+    box.appendChild(p);
+    return;
+  }
+  history.forEach((item, idx) => {
+    const row = el("div", "history-item");
+    const info = el("div");
+    const title = el("div", "history-title");
+    title.textContent = item.title || item.op;
+    const meta = el("div", "history-meta");
+    meta.textContent = `${item.dimsText || ""} · ${formatHistoryTime(item.time)}`;
+    info.append(title, meta);
+    const btn = el("button", "chip");
+    btn.type = "button";
+    btn.textContent = "Restore";
+    btn.addEventListener("click", () => restoreHistory(idx));
+    row.append(info, btn);
+    box.appendChild(row);
+  });
+}
+
+function restoreHistory(idx) {
+  const item = history[idx];
+  if (!item) return;
+  $("operation").value = item.op;
+  $("rows").value = item.r;
+  $("cols").value = item.c;
+  $("bcols").value = item.bc;
+  if (item.scalar !== undefined) $("scalar").value = item.scalar;
+  if (item.power !== undefined) $("power").value = item.power;
+  currentSig = null;
+  syncLayout();
+  if (item.a) buildGrid("matrixA", layout.r, layout.c, item.a);
+  if (layout.showB) buildGrid("matrixB", layout.bRows, layout.bCols, item.b || undefined);
+  calculate(true);
+  showToast("Restored from history");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ================= MATRIX GRID EVENTS ================= */
+function onGridKeydown(e) {
+  const inp = e.target;
+  if (!inp || inp.tagName !== "INPUT") return;
+  if (e.key === "Enter") { e.preventDefault(); calculate(); return; }
+  const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+  const move = moves[e.key];
+  if (!move) return;
+  const box = inp.parentElement;
+  const rows = Number(box.dataset.rows), cols = Number(box.dataset.cols);
+  if (!rows || !cols) return;
+  e.preventDefault();
+  let r = Number(inp.dataset.row) + move[0];
+  let c = Number(inp.dataset.col) + move[1];
+  r = Math.min(rows - 1, Math.max(0, r));
+  c = Math.min(cols - 1, Math.max(0, c));
+  const next = box.querySelector(`input[data-row="${r}"][data-col="${c}"]`);
+  if (next) { next.focus(); next.select(); }
+}
+
+function onGridPaste(e) {
+  const inp = e.target;
+  if (!inp || inp.tagName !== "INPUT") return;
+  const data = e.clipboardData || window.clipboardData;
+  const text = data ? data.getData("text") : "";
+  if (!text) return;
+  e.preventDefault();
+  const box = inp.parentElement;
+  const rows = Number(box.dataset.rows), cols = Number(box.dataset.cols);
+  const startR = Number(inp.dataset.row), startC = Number(inp.dataset.col);
+  const lines = text.replace(/\r/g, "").split("\n");
+  while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
+  let clipped = false, filled = 0;
+  lines.forEach((line, li) => {
+    let cells;
+    if (line.includes("\t")) cells = line.split("\t");
+    else if (line.includes(";")) cells = line.split(";");
+    else cells = line.trim() === "" ? [] : line.trim().split(/\s+/);
+    cells.forEach((cell, ci) => {
+      const rr = startR + li, cc = startC + ci;
+      if (rr >= rows || cc >= cols) {
+        if (cell.trim() !== "") clipped = true;
+        return;
+      }
+      const target = box.querySelector(`input[data-row="${rr}"][data-col="${cc}"]`);
+      if (!target) return;
+      const v = cell.trim();
+      target.value = v === "" ? "" : v.replace(",", ".");
+      filled++;
+    });
+  });
+  if (clipped) showToast("Pasted — extra rows/columns were ignored");
+  else if (filled) showToast("Matrix pasted");
+}
+
+/* ================= THEME & FORMAT ================= */
+function applyTheme(theme, persist) {
+  if (theme === "light") document.documentElement.dataset.theme = "light";
+  else delete document.documentElement.dataset.theme;
+  const btn = $("themeToggle");
+  btn.textContent = theme === "light" ? "☾" : "☀";
+  btn.title = theme === "light" ? "Switch to dark theme" : "Switch to light theme";
+  if (persist) { try { localStorage.setItem("matrixlab-theme", theme); } catch (e) {} }
+}
+
+/* ================= EVENT WIRING ================= */
+$("themeToggle").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(next, true);
 });
 
-update();
+$("formatToggle").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-mode]");
+  if (!btn) return;
+  displayMode = btn.dataset.mode;
+  try { localStorage.setItem("matrixlab-format", displayMode); } catch (err) {}
+  updateFormatButtons();
+  if (lastView) renderView(lastView);
+});
+
+$("copyResult").addEventListener("click", async () => {
+  if (!lastView) return;
+  const text = viewToText(lastView);
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand("copy");
+      ta.remove();
+    } catch (e) {}
+  }
+  showToast(ok ? "Copied to clipboard" : "Copy failed — select the result and copy manually");
+});
+
+$("operation").addEventListener("change", () => syncLayout());
+["rows", "cols", "bcols"].forEach(id => $(id).addEventListener("change", () => syncLayout()));
+$("generate").addEventListener("click", () => { syncLayout(); showToast("Dimensions updated"); });
+$("calculate").addEventListener("click", () => calculate());
+
+$("reset").addEventListener("click", () => {
+  $("operation").value = "multiply";
+  $("rows").value = 2;
+  $("cols").value = 2;
+  $("bcols").value = 2;
+  $("scalar").value = 2;
+  $("power").value = 2;
+  ["matrixA", "matrixB"].forEach(id => {
+    const box = $(id);
+    box.innerHTML = "";
+    delete box.dataset.rows;
+    delete box.dataset.cols;
+  });
+  currentSig = null;
+  lastView = null;
+  syncLayout();
+  const out = $("result");
+  out.className = "placeholder";
+  out.textContent = "Your calculation results will appear here.";
+  $("copyResult").hidden = true;
+  showToast("Workspace reset");
+});
+
+document.querySelectorAll("button[data-fill]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const id = btn.dataset.target;
+    const box = $(id);
+    if (!box.dataset.rows) return;
+    const rows = Number(box.dataset.rows), cols = Number(box.dataset.cols);
+    const mode = btn.dataset.fill;
+    let values;
+    if (mode === "zero") {
+      values = Array.from({ length: rows }, () => Array(cols).fill("0"));
+    } else if (mode === "identity") {
+      values = Array.from({ length: rows }, (_, i) => Array.from({ length: cols }, (_, j) => i === j ? "1" : "0"));
+    } else {
+      values = Array.from({ length: rows }, () => Array.from({ length: cols }, () => String(Math.floor(Math.random() * 9) - 4)));
+    }
+    buildGrid(id, rows, cols, values);
+    showToast(mode === "zero" ? "Matrix cleared" : mode === "identity" ? "Identity matrix filled" : "Random matrix generated");
+  });
+});
+
+$("clearHistory").addEventListener("click", () => {
+  history = [];
+  saveHistory();
+  renderHistory();
+  showToast("History cleared");
+});
+
+/* ================= INIT ================= */
+function init() {
+  history = loadHistory();
+  updateFormatButtons();
+  let savedTheme = "dark";
+  try { if (localStorage.getItem("matrixlab-theme") === "light") savedTheme = "light"; } catch (e) {}
+  applyTheme(savedTheme, false);
+  ["matrixA", "matrixB"].forEach(id => {
+    const box = $(id);
+    box.addEventListener("keydown", onGridKeydown);
+    box.addEventListener("paste", onGridPaste);
+  });
+  syncLayout(true);
+  renderHistory();
+}
+
+init();
 </script>
 </body>
 </html>
