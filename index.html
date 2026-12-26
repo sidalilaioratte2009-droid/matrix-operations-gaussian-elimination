@@ -1,0 +1,346 @@
+[26/12/2026 16:50] Sidali La: <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MatrixLab | Linear Algebra</title>
+<style>
+:root {
+  --bg:#0b1020; --panel:#131c30; --line:#26334d;
+  --text:#edf2ff; --muted:#91a0ba; --accent:#7c9cff;
+  --green:#50d6a0;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+header {
+  padding:25px 7%; border-bottom:1px solid var(--line);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.logo {font-size:22px;font-weight:800}
+.logo span {color:var(--accent)}
+header small {color:var(--muted)}
+main {max-width:1100px;margin:45px auto;padding:0 20px}
+.hero {margin-bottom:30px}
+.hero h1 {font-size:clamp(30px,5vw,46px);margin:0 0 12px}
+.hero h1 span {color:var(--accent)}
+.hero p {color:var(--muted);line-height:1.7}
+.panel {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:24px;margin-bottom:22px;
+}
+h2 {font-size:19px;margin:0 0 18px}
+.controls {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:15px;margin-bottom:22px;
+}
+label {display:block;color:var(--muted);font-size:13px;margin-bottom:8px}
+select,input {
+  width:100%;background:#0b1427;color:var(--text);
+  border:1px solid var(--line);border-radius:9px;
+  padding:11px;font-size:15px;outline:none;
+}
+select:focus,input:focus {border-color:var(--accent)}
+.matrix-area {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:25px;
+}
+.matrix-grid {
+  display:grid;gap:8px;overflow-x:auto;
+}
+.matrix-grid input {text-align:center;min-width:55px;padding:10px 4px}
+.matrix-title {font-weight:700;margin-bottom:12px}
+.actions {display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+button {
+  border:0;border-radius:9px;padding:12px 20px;
+  font-weight:700;cursor:pointer;font-size:14px;
+}
+.primary {background:var(--accent);color:#081126}
+.secondary {background:#26334d;color:var(--text)}
+button:hover {filter:brightness(1.12)}
+#result {min-height:80px;color:var(--green);line-height:1.8}
+.result-grid {
+  display:grid;gap:6px;overflow-x:auto;margin-top:12px;
+}
+.result-cell {
+  background:#0b1427;border:1px solid var(--line);
+  border-radius:6px;padding:10px;text-align:center;
+  min-width:65px;font-family:monospace;
+}
+.message {color:var(--muted)}
+footer {
+  text-align:center;padding:30px;color:var(--muted);
+  border-top:1px solid var(--line);font-size:13px;
+}
+@media(max-width:600px) {
+  header {padding:20px;display:block}
+  header small {display:block;margin-top:8px}
+  .panel {padding:17px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Matrix<span>Lab.</span></div>
+  <small>Linear Algebra Toolkit · C Project</small>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Explore the power of <span>matrices.</span></h1>
+    <p>A simple and interactive workspace for matrix operations,
+    Gaussian elimination and linear algebra calculations.</p>
+  </section>
+
+  <section class="panel">
+    <h2>01 / Select operation</h2>
+    <div class="controls">
+      <div>
+        <label for="operation">Operation</label>
+        <select id="operation">
+          <option value="multiply">Matrix Multiplication</option>
+          <option value="rank">Matrix Rank</option>
+          <option value="det">Determinant</option>
+          <option value="inverse">Matrix Inverse</option>
+          <option value="ref">Row Echelon Form (REF)</option>
+          <option value="rref">Reduced Row Echelon Form (RREF)</option>
+        </select>
+      </div>
+      <div>
+        <label for="rows">Rows of Matrix A</label>
+        <input id="rows" type="number" min="1" max="8" value="2">
+      </div>
+      <div>
+        <label for="cols">Columns of Matrix A</label>
+        <input id="cols" type="number" min="1" max="8" value="2">
+      </div>
+      <div id="bcols-box">
+        <label for="bcols">Columns of Matrix B</label>
+        <input id="bcols" type="number" min="1" max="8" value="2">
+      </div>
+    </div>
+[26/12/2026 16:50] Sidali La: <div class="matrix-area">
+      <div>
+        <div class="matrix-title">Matrix A</div>
+        <div id="matrixA" class="matrix-grid"></div>
+      </div>
+      <div id="matrixB-box">
+        <div class="matrix-title">Matrix B</div>
+        <div id="matrixB" class="matrix-grid"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="calculate">Calculate →</button>
+      <button class="secondary" id="generate">Update dimensions</button>
+      <button class="secondary" id="reset">Reset</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>02 / Results</h2>
+    <div id="result" class="message">
+      Your calculation results will appear here.
+    </div>
+  </section>
+</main>
+
+<footer>
+  MatrixLab · Built by Sidali Laiourate · C / Linear Algebra Project
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const eps = 1e-9;
+
+function dimensions() {
+  const r = Math.min(8, Math.max(1, Number($("rows").value) || 1));
+  const c = Math.min(8, Math.max(1, Number($("cols").value) || 1));
+  const bc = Math.min(8, Math.max(1, Number($("bcols").value) || 1));
+  $("rows").value = r;
+  $("cols").value = c;
+  $("bcols").value = bc;
+  return {r,c,bc};
+}
+
+function makeGrid(id, rows, cols, values) {
+  const box = $(id);
+  box.innerHTML = "";
+  box.style.gridTemplateColumns = repeat(${cols}, minmax(55px,1fr));
+  for(let i=0;i<rows;i++) {
+    for(let j=0;j<cols;j++) {
+      const input = document.createElement("input");
+      input.type = "number";
+      input.step = "any";
+      input.value = values?.[i]?.[j] ?? 0;
+      input.dataset.row = i;
+      input.dataset.col = j;
+      box.appendChild(input);
+    }
+  }
+}
+
+function readGrid(id, rows, cols) {
+  const inputs = $(id).querySelectorAll("input");
+  const a = Array.from({length:rows},()=>Array(cols).fill(0));
+  inputs.forEach(input => {
+    if(input.value.trim()==="") throw Error("Please fill in every matrix entry.");
+    const value = Number(input.value);
+    if(!Number.isFinite(value)) throw Error("Invalid matrix value.");
+    a[Number(input.dataset.row)][Number(input.dataset.col)] = value;
+  });
+  return a;
+}
+
+function showMatrix(a) {
+  const box = document.createElement("div");
+  box.className = "result-grid";
+  box.style.gridTemplateColumns = repeat(${a[0].length}, minmax(65px,1fr));
+  a.forEach(row => row.forEach(value => {
+    const cell = document.createElement("div");
+    cell.className = "result-cell";
+    cell.textContent = Math.abs(value)<eps ? "0.0000" : Number(value.toFixed(4)).toString();
+    box.appendChild(cell);
+  }));
+  return box;
+}
+
+function clean(a) {
+  return a.map(row => row.map(x => Math.abs(x)<eps ? 0 : x));
+}
+
+function echelon(a, reduced=false) {
+  a = a.map(row=>[...row]);
+  let pivotRow=0, rank=0;
+  for(let col=0;col<a[0].length && pivotRow<a.length;col++) {
+    let best=pivotRow;
+    for(let i=pivotRow+1;i<a.length;i++)
+      if(Math.abs(a[i][col])>Math.abs(a[best][col])) best=i;
+    if(Math.abs(a[best][col])<eps) continue;
+
+    [a[pivotRow],a[best]]=[a[best],a[pivotRow]];
+    const pivot=a[pivotRow][col];
+    for(let j=0;j<a[0].length;j++) a[pivotRow][j]/=pivot;
+
+    const start=reduced?0:pivotRow+1;
+    for(let i=start;i<a.length;i++) {
+      if(i===pivotRow) continue;
+      const factor=a[i][col];
+      for(let j=0;j<a[0].length;j++)
+        a[i][j]-=factor*a[pivotRow][j];
+    }
+    pivotRow++;
+    rank++;
+  }
+  return {matrix:clean(a),rank};
+}
+
+function determinant(a) {
+  if(a.length!==a[0].length) throw Error("Determinant requires a square matrix.");
+  a=a.map(row=>[...row]);
+  let det=1, sign=1, n=a.length;
+  for(let col=0;col<n;col++) {
+    let p=col;
+    for(let i=col+1;i<n;i++)
+      if(Math.abs(a[i][col])>Math.abs(a[p][col])) p=i;
+    if(Math.abs(a[p][col])<eps) return 0;
+    if(p!==col) {[a[p],a[col]]=[a[col],a[p]];sign*=-1;}
+    const pivot=a[col][col];
+    det*=pivot;
+    for(let i=col+1;i<n;i++) {
+      const factor=a[i][col]/pivot;
+      for(let j=col+1;j<n;j++) a[i][j]-=factor*a[col][j];
+    }
+  }
+  return Math.abs(det*sign)<eps?0:det*sign;
+}
+[26/12/2026 16:50] Sidali La: function inverse(a) {
+  if(a.length!==a[0].length) throw Error("Inverse requires a square matrix.");
+  const n=a.length;
+  const aug=a.map((row,i)=>[
+    ...row,...Array.from({length:n},(_,j)=>i===j?1:0)
+  ]);
+  const result=echelon(aug,true).matrix;
+  for(let i=0;i<n;i++)
+    for(let j=0;j<n;j++)
+      if(Math.abs(result[i][j]-(i===j?1:0))>eps)
+        throw Error("This matrix is singular and has no inverse.");
+  return result.map(row=>row.slice(n));
+}
+
+function multiply(a,b) {
+  if(a[0].length!==b.length)
+    throw Error("Columns of A must equal rows of B.");
+  const p=Array.from({length:a.length},()=>Array(b[0].length).fill(0));
+  for(let i=0;i<a.length;i++)
+    for(let j=0;j<b[0].length;j++)
+      for(let k=0;k<b.length;k++)
+        p[i][j]+=a[i][k]*b[k][j];
+  return p;
+}
+
+function update() {
+  const {r,c,bc}=dimensions();
+  const op=$("operation").value;
+  $("matrixB-box").style.display=op==="multiply"?"block":"none";
+  $("bcols-box").style.display=op==="multiply"?"block":"none";
+  makeGrid("matrixA",r,c);
+  if(op==="multiply") makeGrid("matrixB",c,bc);
+}
+
+$("generate").addEventListener("click",update);
+$("operation").addEventListener("change",update);
+["rows","cols","bcols"].forEach(id => $(id).addEventListener("change",update));
+
+$("reset").addEventListener("click",()=>{
+  $("rows").value=2;
+  $("cols").value=2;
+  $("bcols").value=2;
+  $("operation").value="multiply";
+  $("result").textContent="Your calculation results will appear here.";
+  update();
+});
+
+$("calculate").addEventListener("click",()=>{
+  try {
+    const {r,c,bc}=dimensions();
+    const op=$("operation").value;
+    const a=readGrid("matrixA",r,c);
+    const output=$("result");
+    output.innerHTML="";
+
+    if(op==="multiply") {
+      const b=readGrid("matrixB",c,bc);
+      const p=multiply(a,b);
+      output.append("Matrix product (A × B):");
+      output.appendChild(showMatrix(p));
+    }
+    else if(op==="rank") {
+      const result=echelon(a,false);
+      output.textContent="Rank of A = "+result.rank;
+    }
+    else if(op==="det") {
+      output.textContent="Determinant of A = "+determinant(a).toFixed(6);
+    }
+    else if(op==="inverse") {
+      output.append("Inverse of A:");
+      output.appendChild(showMatrix(inverse(a)));
+    }
+    else {
+      const result=echelon(a,op==="rref");
+      output.append(op==="ref"?"Row Echelon Form (REF):":"Reduced Row Echelon Form (RREF):");
+      output.appendChild(showMatrix(result.matrix));
+      output.append("Rank = "+result.rank);
+    }
+  } catch(error) {
+    $("result").textContent="Error: "+error.message;
+  }
+});
+
+update();
+</script>
+</body>
+</html>
